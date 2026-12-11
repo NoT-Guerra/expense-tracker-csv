@@ -1,0 +1,9 @@
+# Italian-style export: semicolon separated, decimal comma, signed amount.
+name: demo_bank_it
+delimiter: ";"
+date_column: "Data contabile"
+date_format: "%d/%m/%Y"
+description_column: "Descrizione"
+amount_column: "Importo"
+decimal_separator: ","
+thousands_separator: "."

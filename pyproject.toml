@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expense-tracker-csv"
+version = "0.1.0"
+description = "Local-first expense tracker: import bank CSV exports, categorize with rules, deduplicate, store in SQLite and report monthly."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nicholas Guerra" }]
+dependencies = ["typer>=0.12", "rich>=13", "PyYAML>=6", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+expenses = "expense_tracker.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+expense_tracker = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # typer.Option() defaults are idiomatic
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

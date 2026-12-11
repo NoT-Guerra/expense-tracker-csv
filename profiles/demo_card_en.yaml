@@ -1,0 +1,8 @@
+# English-style credit card export with separate debit/credit columns.
+name: demo_card_en
+delimiter: ","
+date_column: "Transaction Date"
+date_format: "%Y-%m-%d"
+description_column: "Merchant"
+debit_column: "Debit"
+credit_column: "Credit"

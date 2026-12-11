@@ -1,0 +1,26 @@
+# Categorization rules: evaluated top to bottom, first match wins.
+# Patterns are case-insensitive regular expressions.
+rules:
+  - category: Salary
+    match: ["stipendio", "salary", "payroll"]
+    min_amount: 0
+  - category: Transfer
+    match: ["giroconto", "card repayment", "transfer to"]
+  - category: Rent
+    match: ["affitto", "rent"]
+  - category: Groceries
+    match: ["esselunga", "conad", "coop", "lidl", "carrefour"]
+  - category: Restaurants
+    match: ["ristorante", "pizzeria", "trattoria", "deliveroo", "just ?eat", "bar "]
+  - category: Transport
+    match: ["trenitalia", "italo", "\\bq8\\b", "eni ?station", "telepass", "start romagna"]
+  - category: Utilities
+    match: ["enel", "hera", "tim ", "iliad", "fastweb"]
+  - category: Subscriptions
+    match: ["spotify", "netflix", "github", "prime video"]
+  - category: Shopping
+    match: ["amazon", "decathlon", "zalando", "ikea"]
+  - category: Health
+    match: ["farmacia", "pharmacy"]
+  - category: Sport
+    match: ["palestra", "gym"]
