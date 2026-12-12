@@ -70,10 +70,20 @@ def plot_report(summaries: list[MonthSummary], out_dir: str | Path) -> list[Path
 
     fig, ax = plt.subplots(figsize=(9, 4.5))
     x = range(len(months))
-    ax.bar([i - 0.2 for i in x], [float(s.income) for s in summaries], 0.4, label="Income",
-           color="#2a9d8f")
-    ax.bar([i + 0.2 for i in x], [float(s.expenses) for s in summaries], 0.4, label="Expenses",
-           color="#e76f51")
+    ax.bar(
+        [i - 0.2 for i in x],
+        [float(s.income) for s in summaries],
+        0.4,
+        label="Income",
+        color="#2a9d8f",
+    )
+    ax.bar(
+        [i + 0.2 for i in x],
+        [float(s.expenses) for s in summaries],
+        0.4,
+        label="Expenses",
+        color="#e76f51",
+    )
     ax.plot(list(x), [float(s.net) for s in summaries], color="#264653", marker="o", label="Net")
     ax.set_xticks(list(x), months, rotation=45, ha="right")
     ax.set_ylabel("EUR")
@@ -91,7 +101,7 @@ def plot_report(summaries: list[MonthSummary], out_dir: str | Path) -> list[Path
         for cat, value in s.by_category.items():
             totals[cat] += value
     if totals:
-        cats = sorted(totals, key=totals.get)
+        cats = sorted(totals, key=lambda c: totals[c])
         fig, ax = plt.subplots(figsize=(8, 0.45 * len(cats) + 1.2))
         ax.barh(cats, [float(totals[c]) for c in cats], color="#457b9d")
         ax.set_xlabel("EUR")

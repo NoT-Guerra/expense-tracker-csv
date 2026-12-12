@@ -57,8 +57,9 @@ def list_cmd(
     table = Table("Date", "Account", "Description", "Category", "Amount")
     for t in txs:
         color = "green" if t.amount >= 0 else "red"
-        table.add_row(str(t.date), t.account, t.description, t.category,
-                      f"[{color}]{t.amount:,.2f}[/]")
+        table.add_row(
+            str(t.date), t.account, t.description, t.category, f"[{color}]{t.amount:,.2f}[/]"
+        )
     console.print(table)
 
 
@@ -77,8 +78,14 @@ def report(
     table = Table("Month", "Income", "Expenses", "Net", "Savings", "Top category")
     for s in summaries:
         top = next(iter(s.by_category.items()), ("-", 0))
-        table.add_row(s.month, f"{s.income:,.2f}", f"{s.expenses:,.2f}",
-                      f"{s.net:,.2f}", f"{s.savings_rate:.0%}", f"{top[0]} ({top[1]:,.0f})")
+        table.add_row(
+            s.month,
+            f"{s.income:,.2f}",
+            f"{s.expenses:,.2f}",
+            f"{s.net:,.2f}",
+            f"{s.savings_rate:.0%}",
+            f"{top[0]} ({top[1]:,.0f})",
+        )
     console.print(table)
     if charts:
         for path in plot_report(summaries, out):

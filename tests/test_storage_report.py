@@ -28,11 +28,16 @@ def test_amounts_roundtrip_exactly(tmp_path):
 
 def test_month_filter_and_recategorize(tmp_path):
     with Store(tmp_path / "t.db") as store:
-        store.add_many([make(1, "-10", "Lidl", "Uncategorized"),
-                        make(1, "-10", "Lidl", "Uncategorized", month=2)])
+        store.add_many(
+            [
+                make(1, "-10", "Lidl", "Uncategorized"),
+                make(1, "-10", "Lidl", "Uncategorized", month=2),
+            ]
+        )
         assert len(store.all("2026-02")) == 1
-        changed = store.recategorize(lambda t: Transaction(t.date, t.amount, t.description,
-                                                           t.account, "Groceries"))
+        changed = store.recategorize(
+            lambda t: Transaction(t.date, t.amount, t.description, t.account, "Groceries")
+        )
         assert changed == 2
         assert {t.category for t in store.all()} == {"Groceries"}
 

@@ -26,8 +26,16 @@ MERCHANTS = {
     "AMAZON EU SARL": (-10, -120),
     "DECATHLON": (-20, -80),
 }
-CARD_MERCHANTS = ["Spotify AB", "Netflix", "Amazon Marketplace", "Just Eat", "GitHub Inc",
-                  "Ikea", "Zalando", "Gym Club Cesena"]
+CARD_MERCHANTS = [
+    "Spotify AB",
+    "Netflix",
+    "Amazon Marketplace",
+    "Just Eat",
+    "GitHub Inc",
+    "Ikea",
+    "Zalando",
+    "Gym Club Cesena",
+]
 
 
 def _fmt_it(amount: float) -> str:
@@ -73,8 +81,14 @@ def generate(months: int, out: Path, seed: int = 42) -> None:
         w = csv.writer(fh)
         w.writerow(["Transaction Date", "Merchant", "Debit", "Credit"])
         for d, desc, debit, credit in card_rows:
-            w.writerow([d.isoformat(), desc, f"{debit:.2f}" if debit else "",
-                        f"{credit:.2f}" if credit else ""])
+            w.writerow(
+                [
+                    d.isoformat(),
+                    desc,
+                    f"{debit:.2f}" if debit else "",
+                    f"{credit:.2f}" if credit else "",
+                ]
+            )
     print(f"Wrote {len(bank_rows)} bank rows and {len(card_rows)} card rows to {out}/")
 
 
