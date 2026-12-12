@@ -44,8 +44,14 @@ def test_profile_requires_exactly_one_amount_style():
     with pytest.raises(ValueError):
         BankProfile(name="x", date_column="d", date_format="%Y", description_column="x")
     with pytest.raises(ValueError):
-        BankProfile(name="x", date_column="d", date_format="%Y", description_column="x",
-                    amount_column="a", debit_column="b")
+        BankProfile(
+            name="x",
+            date_column="d",
+            date_format="%Y",
+            description_column="x",
+            amount_column="a",
+            debit_column="b",
+        )
 
 
 def test_bad_date_reports_line(tmp_path, profiles_dir):
