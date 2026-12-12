@@ -95,6 +95,49 @@ thousands_separator: "."
 
 Then `expenses import export.csv --bank my_bank`.
 
+## Design decisions
+
+- **YAML profiles instead of one parser per bank.** Bank exports differ in delimiter,
+  encoding, header lines, date format, decimal comma and in having one signed amount column
+  or separate debit/credit columns. All of these are data, not logic, so a new bank is a
+  ten-line YAML file and the importer stays a single, tested code path. The alternative,
+  a Python class per bank, would duplicate the same parsing code with small variations.
+- **`Decimal` and integer cents, never `float`.** `0.1 + 0.2 != 0.3` in binary floating
+  point; summing hundreds of movements in floats can make a monthly total drift by a cent.
+  Amounts are parsed into `Decimal` and stored in SQLite as integer cents, so sums are exact.
+- **Fingerprint for de-duplication.** Bank exports overlap (you download "last 90 days"
+  every month), and most of them have no stable transaction id. Each movement is hashed on
+  account, date, amount and whitespace/case-normalized description; a `UNIQUE` constraint
+  on the hash plus `INSERT OR IGNORE` makes importing idempotent. The category is left out
+  of the hash on purpose, so re-categorizing never creates duplicates.
+- **Ordered regex rules, first match wins.** Rules are easy to read and edit, deterministic
+  and explainable ("this is Groceries because it matched `esselunga`"), which a trained
+  classifier would not be with a few hundred personal transactions. Optional amount bounds
+  cover cases like "positive movements from ACME are Salary".
+- **SQLite, local only.** One file, no server, queryable with any SQL tool, and nothing
+  financial leaves the machine.
+
+## Validation
+
+- Unit tests for the importer (Italian amounts like `-1.234,56`, debit/credit columns,
+  footer rows without a date, a bad date reported with its line number), for rule matching
+  (first match wins, amount bounds), for exact cent round-trips through SQLite and for the
+  monthly summary excluding transfers.
+- An end-to-end CLI test imports the synthetic exports twice and checks that the second
+  import adds nothing.
+- CI runs ruff (lint and format), mypy and pytest on Python 3.10 and 3.12.
+
+## Limitations
+
+- Two genuinely different movements with the same account, date, amount and description
+  (e.g. two identical coffees on the same day) get the same fingerprint, so the second one
+  is treated as a duplicate. Banks that export a transaction id would allow an exact key;
+  the profiles do not use it yet.
+- Categorization is only as good as the rules: anything unmatched stays `Uncategorized`.
+- Transfers between your own accounts are recognized by rule (category `Transfer`), not by
+  matching the two sides of the movement.
+- Single currency: amounts from different currencies are summed as they are.
+
 ## Project structure
 
 ```
@@ -116,11 +159,10 @@ tests/            # pytest suite (unit + end-to-end CLI)
 
 ```bash
 pip install -e ".[dev]"
-ruff check .
+ruff check . && ruff format --check .
+mypy src
 pytest
 ```
-
-GitHub Actions runs lint and tests on Python 3.10 and 3.12 on every push.
 
 ## License
 
